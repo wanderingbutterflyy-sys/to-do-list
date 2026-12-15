@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>To Do List</title>
+<meta name="claude:search" content="A to-do list styled as a pastel shop receipt with torn zigzag edges, a typewriter font, cute doodles, totals, a barcode and an ALL DONE stamp when everything is done. Add tasks, tap to check them off, and tear off the receipt to reset. Saves in the browser. Similar to a checklist or errand tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--bg2:#ffffff;--paper:#fffbf2;--ink:#4d3f37;--soft:#a39080;--pink:#f4b3bf;--yellow:#fdeeb0;--beige:#efe3d0;--shadow:rgba(140,100,80,.28);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2220;--bg2:#35282a;--paper:#3b3430;--ink:#f3e8dc;--soft:#b9a592;--pink:#8a5560;--yellow:#6b5e3a;--beige:#54463b;--shadow:rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#2a2220;--bg2:#35282a;--paper:#3b3430;--ink:#f3e8dc;--soft:#b9a592;--pink:#8a5560;--yellow:#6b5e3a;--beige:#54463b;--shadow:rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:22px 14px 34px;background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--ink);font-family:"Courier Prime","Courier New",monospace;font-size:15px}
+.rc{width:100%;max-width:360px;filter:drop-shadow(0 10px 14px var(--shadow));transition:transform .45s ease,opacity .45s ease}
+.rc.tear{transform:translateY(-34px) rotate(-2deg);opacity:0}
+@media (prefers-reduced-motion:reduce){.rc{transition:none}}
+.up,.dn{height:8px;background-color:transparent}
+.up{background:conic-gradient(from -45deg at bottom,var(--paper) 90deg,transparent 0) 0 0/16px 8px}
+.dn{background:conic-gradient(from 135deg at top,var(--paper) 90deg,transparent 0) 0 0/16px 8px}
+.body{position:relative;background:var(--paper);padding:14px 22px 18px}
+h1{font:700 27px "Courier Prime","Courier New",monospace;letter-spacing:.08em;text-align:center;margin:4px 0 0;line-height:1.2}
+.tag{text-align:center;color:var(--soft);font-size:13px;margin:0 0 10px}
+.meta,.tot{display:flex;justify-content:space-between;gap:10px}
+.meta{font-size:13px;color:var(--soft)}
+hr{border:0;border-top:2px dashed var(--soft);opacity:.55;margin:10px 0}
+.head{display:flex;justify-content:space-between;font-weight:700;font-size:13px;letter-spacing:.05em}
+ul{list-style:none;margin:6px 0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dotted var(--soft)}
+.n{color:var(--soft);font-size:13px}
+.t{flex:1;text-align:left;background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer;word-break:break-word}
+li.d .t{text-decoration:line-through;background:linear-gradient(transparent 55%,var(--yellow) 55%);color:var(--soft)}
+.k{width:1.2em;text-align:center;font-weight:700}
+li.d .k{color:#d9788a}
+.x{border:0;background:none;color:var(--soft);font:700 18px inherit;cursor:pointer;padding:0 2px}
+#em{text-align:center;color:var(--soft);margin:14px 0;font-size:14px}
+#em[hidden],#st[hidden]{display:none}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;min-width:0;font:inherit;color:inherit;background:transparent;border:0;border-bottom:2px dashed var(--soft);padding:6px 2px;outline:0}
+.add input::placeholder{color:var(--soft)}
+.add button{font:700 18px inherit;border:0;border-radius:10px;width:38px;background:var(--pink);color:var(--ink);cursor:pointer}
+.tot{margin:3px 0}
+.bar{letter-spacing:.12em;color:#d9788a}
+.big{font-weight:700;font-size:17px;margin-top:8px;padding:5px 8px;background:var(--yellow);border-radius:4px}
+.thx{text-align:center;font-size:13px;color:var(--soft);margin:12px 0 8px}
+.bc{display:block;margin:6px auto 0;width:72%;height:42px;fill:var(--ink)}
+.no{text-align:center;font-size:12px;letter-spacing:.3em;color:var(--soft)}
+#st{position:absolute;right:16px;bottom:128px;transform:rotate(-14deg);border:3px solid #d9788a;color:#d9788a;border-radius:8px;padding:2px 10px;font:700 18px "Courier Prime",monospace;letter-spacing:.1em;opacity:.85;pointer-events:none}
+#rs{margin-top:22px;font:700 16px "Courier Prime","Courier New",monospace;color:var(--ink);background:var(--pink);border:2px dashed var(--ink);border-radius:999px;padding:10px 22px;cursor:pointer}
+.dd{position:absolute;width:26px;height:26px}
+.d1{left:12px;top:14px;transform:rotate(-12deg)}.d2{right:12px;top:14px;transform:rotate(10deg)}
+.sq{display:block;width:70%;height:12px;margin:2px auto 10px;fill:none;stroke:var(--pink);stroke-width:2.5;stroke-linecap:round}
+.dr{display:flex;justify-content:center;gap:10px;margin:10px 0 0}.dr svg{width:20px;height:20px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="hrt" viewBox="0 0 24 24"><path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z" fill="var(--pink)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+<symbol id="str" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+<symbol id="flw" viewBox="0 0 24 24"><g fill="var(--pink)" stroke="var(--ink)" stroke-width="1.2"><circle cx="12" cy="5.5" r="4"/><circle cx="18.5" cy="10.5" r="4"/><circle cx="16" cy="18" r="4"/><circle cx="8" cy="18" r="4"/><circle cx="5.5" cy="10.5" r="4"/></g><circle cx="12" cy="12" r="3.2" fill="var(--yellow)" stroke="var(--ink)" stroke-width="1.2"/></symbol>
+</defs></svg>
+<div class="rc" id="rc">
+<div class="up"></div>
+<div class="body">
+<svg class="dd d1" aria-hidden="true"><use href="#str"/></svg><svg class="dd d2" aria-hidden="true"><use href="#hrt"/></svg>
+<h1>To Do List</h1>
+<p class="tag">tiny tasks · big feelings 🌸</p>
+<svg class="sq" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6Q12 -2 22 6T42 6T62 6T82 6T102 6T122 6T142 6T162 6T182 6T198 6"/></svg>
+<div class="meta"><span id="dt"></span><span id="tm"></span></div>
+<hr>
+<div class="head"><span>TASK</span><span>DONE</span></div>
+<ul id="l"></ul>
+<p id="em">nothing on the list yet ♡ 🌷</p>
+<div class="add"><input id="in" type="text" maxlength="80" placeholder="add a task…" aria-label="New task"><button id="ad" aria-label="Add task">+</button></div>
+<hr>
+<div class="tot"><span>TASKS 📝</span><span id="ni">0</span></div>
+<div class="tot"><span>COMPLETED ✨</span><span id="nd">0</span></div>
+<div class="tot"><span>PROGRESS</span><span class="bar" id="bar"></span></div>
+<div class="tot big"><span>STILL TO DO 🌼</span><span id="due"></span></div>
+<hr>
+<div class="dr" aria-hidden="true"><svg><use href="#hrt"/></svg><svg><use href="#flw"/></svg><svg><use href="#str"/></svg><svg><use href="#flw"/></svg><svg><use href="#hrt"/></svg></div>
+<p class="thx">thank you for showing up for yourself ♡ 🌷</p>
+<svg class="bc" id="bc" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="no" id="no2"></div>
+<div id="st" hidden>ALL DONE ✨</div>
+</div>
+<div class="dn"></div>
+</div>
+<button id="rs">✂︎ tear off &amp; reset</button>
+<script>
+const $=s=>document.querySelector(s);
+let D={items:[],no:1};
+try{const s=JSON.parse(localStorage.getItem("rcpt")||"null");if(s&&Array.isArray(s.items))D=s}catch(e){}
+const save=()=>{try{localStorage.setItem("rcpt",JSON.stringify(D))}catch(e){}};
+function barcode(n){let s=n*9301+49297,x=0,h="";for(let i=0;i<34;i++){s=(s*9301+49297)%233280;const w=1+Math.floor(s/233280*3);h+='<rect x="'+x+'" width="'+w+'" height="40"/>';x+=w+1+(s%2)}$("#bc").setAttribute("viewBox","0 0 "+x+" 40");$("#bc").innerHTML=h}
+function render(){
+ const l=$("#l");l.innerHTML="";
+ D.items.forEach((it,i)=>{
+  const li=document.createElement("li");if(it.d)li.className="d";
+  const n=document.createElement("span");n.className="n";n.textContent=String(i+1).padStart(2,"0");
+  const t=document.createElement("button");t.className="t";t.textContent=it.t;t.setAttribute("aria-pressed",String(!!it.d));t.onclick=()=>{it.d=!it.d;save();render()};
+  const k=document.createElement("span");k.className="k";k.textContent=it.d?"♥":"♡";
+  const x=document.createElement("button");x.className="x";x.textContent="×";x.setAttribute("aria-label","Remove "+it.t);x.onclick=()=>{D.items.splice(i,1);save();render()};
+  li.append(n,t,k,x);l.appendChild(li)});
+ const n=D.items.length,dn=D.items.filter(i=>i.d).length,left=n-dn,b=n?Math.round(dn/n*10):0;
+ $("#em").hidden=n>0;$("#ni").textContent=n;$("#nd").textContent=dn;
+ $("#bar").textContent="■".repeat(b)+"□".repeat(10-b);
+ $("#due").textContent=left+(left===1?" task":" tasks");
+ $("#st").hidden=!(n&&!left);
+ const no="#"+String(D.no).padStart(4,"0"),d=new Date();
+ $("#no2").textContent=String(D.no).padStart(8,"0");barcode(D.no);
+ $("#dt").textContent=d.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+ $("#tm").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+function add(){const v=$("#in").value.trim();if(!v)return;D.items.push({t:v,d:false});$("#in").value="";save();render();$("#in").focus()}
+$("#ad").onclick=add;
+$("#in").onkeydown=e=>{if(e.key==="Enter")add()};
+let arm=0;const rb=$("#rs"),lab="✂︎ tear off & reset";
+rb.onclick=()=>{
+ if(!arm){arm=setTimeout(()=>{arm=0;rb.textContent=lab},3000);rb.textContent="tap again to tear it off";return}
+ clearTimeout(arm);arm=0;rb.textContent=lab;
+ const r=$("#rc");r.classList.add("tear");
+ setTimeout(()=>{D={items:[],no:D.no+1};save();render();r.classList.remove("tear")},matchMedia("(prefers-reduced-motion:reduce)").matches?0:450)};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+render();
+</script>
+</body>
+</html>
